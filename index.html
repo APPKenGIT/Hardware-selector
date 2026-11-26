@@ -1108,17 +1108,32 @@
 
     /* Print / PDF Mode */
     @media print {
-      aside.sidebar, .btn-pill-primary, .btn-pill-dark, .btn-pill-outline, .btn-photo, input[type="file"], .no-print, .modal-backdrop, .page-header {
-        display: none !important;
+      html, body {
+        height: auto !important;
+        min-height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
       }
       body {
         background: white !important;
         color: black !important;
         display: block !important;
+        height: auto !important;
+        min-height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      aside.sidebar, .btn-pill-primary, .btn-pill-dark, .btn-pill-outline, .btn-photo, input[type="file"], .no-print, .modal-backdrop, .page-header {
+        display: none !important;
       }
       main.content-area {
         max-width: 100% !important;
         padding: 0 !important;
+        height: auto !important;
+        min-height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        display: block !important;
       }
       .card {
         box-shadow: none !important;
@@ -1126,6 +1141,8 @@
         page-break-inside: auto !important;
         break-inside: auto !important;
         margin-bottom: 14px !important;
+        height: auto !important;
+        overflow: visible !important;
       }
       .print-header {
         display: flex !important;
@@ -1141,6 +1158,10 @@
       #print-report-container {
         display: block !important;
         width: 100% !important;
+        height: auto !important;
+        min-height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
       }
       table {
         border-collapse: collapse !important;
@@ -1162,6 +1183,36 @@
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
+      /* Verwijder alle scrollbalken in print/PDF modus */
+      * {
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+      }
+      *::-webkit-scrollbar {
+        display: none !important;
+      }
+    }
+
+    /* Print State Helper wanneer window.print() getriggerd wordt */
+    body.printing-report,
+    body.printing-report html {
+      height: auto !important;
+      min-height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+    }
+    body.printing-report main.content-area {
+      height: auto !important;
+      min-height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+      display: block !important;
+    }
+    body.printing-report #print-report-container {
+      height: auto !important;
+      min-height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
     }
 
     .print-header {
@@ -2786,7 +2837,7 @@
     </div>
   </div>
 
-  <script src="couplings-data.js?v=34"></script>
+  <script src="couplings-data.js?v=35"></script>
   <script>
     const STORAGE_KEY = 'IF_HARDWARE_SELECTOR_DATA_V10';
     const DB_STORAGE_KEY = 'IF_CUSTOM_COUPLINGS_DB_V11';

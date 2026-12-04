@@ -794,12 +794,17 @@
     }
     .pulsar-port-grid {
       display: grid;
-      grid-template-columns: 0.95fr 1fr 1.35fr;
+      grid-template-columns: 0.8fr 0.95fr 1.05fr 1.2fr;
       gap: 8px;
       align-items: end;
     }
+    @media (max-width: 640px) {
+      .pulsar-port-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
     .pulsar-port-grid input, .pulsar-port-grid select {
-      padding: 7px 10px;
+      padding: 7px 8px;
       font-size: 12px;
       border-radius: 8px;
     }
@@ -1828,7 +1833,7 @@
               <!-- Enkel bij indirecte montage: leiding parameters -->
               <div id="pulsar-brush-pipe-box" style="display: none; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; padding: 10px; margin-top: 8px;">
                 <div style="font-size: 11px; color: #1E40AF; font-weight: 800; margin-bottom: 8px;">
-                  ℹ️ Inclusief installatiekit (art. 1430) en push-in koppelingen (art. 1453)
+                  ℹ️ Inclusief installatiekit (art. 1430) en G 1/8" push-in koppelingen
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
                   <div class="input-group" style="margin-bottom: 0;">
@@ -1843,6 +1848,22 @@
                     <select id="sel-pulsar-brush-diam" onchange="onConfigChange()">
                       <option value="6 mm" selected>6 mm (art. 1431)</option>
                       <option value="8 mm">8 mm (art. 1706)</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px;">
+                  <div class="input-group" style="margin-bottom: 0;">
+                    <label class="input-label" style="font-size: 10.5px;">Push-in aan Installatiekit (G 1/8")</label>
+                    <select id="sel-pulsar-brush-kit-fitting" onchange="onConfigChange()">
+                      <option value="straight" selected>Recht (G 1/8" M)</option>
+                      <option value="elbow">Haaks 90° knie (G 1/8" M)</option>
+                    </select>
+                  </div>
+                  <div class="input-group" style="margin-bottom: 0;">
+                    <label class="input-label" style="font-size: 10.5px;">Push-in aan Borstelzijde (G 1/8")</label>
+                    <select id="sel-pulsar-brush-end-fitting" onchange="onConfigChange()">
+                      <option value="straight" selected>Recht (G 1/8" M)</option>
+                      <option value="elbow">Haaks 90° knie (G 1/8" M)</option>
                     </select>
                   </div>
                 </div>
@@ -1862,6 +1883,14 @@
                   <option value="6">6 smeerpunten (HU Verdeelblok 6 poorten, art. 1484)</option>
                   <option value="7">7 smeerpunten (HU Verdeelblok 7 poorten, art. 1485)</option>
                   <option value="8">8 smeerpunten (HU Verdeelblok 8 poorten, art. 1486)</option>
+                </select>
+              </div>
+
+              <div class="input-group" style="margin-top: 8px;">
+                <label id="lbl-pulsar-manifold-fitting" class="input-label" style="color: #1E40AF;">Push-in koppelingen op verdeelblok (G 1/8")</label>
+                <select id="sel-pulsar-manifold-fitting" onchange="onConfigChange()">
+                  <option id="opt-pulsar-manifold-straight" value="straight" selected>Recht (6 mm standaard inbegrepen op verdeelblok)</option>
+                  <option id="opt-pulsar-manifold-elbow" value="elbow">Haaks 90° knie (vervangt standaard rechte koppelingen)</option>
                 </select>
               </div>
 
@@ -2837,7 +2866,7 @@
     </div>
   </div>
 
-  <script src="couplings-data.js?v=35"></script>
+  <script src="couplings-data.js?v=36"></script>
   <script>
     const STORAGE_KEY = 'IF_HARDWARE_SELECTOR_DATA_V10';
     const DB_STORAGE_KEY = 'IF_CUSTOM_COUPLINGS_DB_V11';
@@ -2963,12 +2992,19 @@
             if (!p.pulsarBrushType) p.pulsarBrushType = '1413';
             if (p.pulsarBrushTubeLen === undefined) p.pulsarBrushTubeLen = 1.0;
             if (!p.pulsarBrushTubeDiam) p.pulsarBrushTubeDiam = '6 mm';
+            if (!p.pulsarBrushKitFitting) p.pulsarBrushKitFitting = 'straight';
+            if (!p.pulsarBrushEndFitting) p.pulsarBrushEndFitting = 'straight';
+            if (!p.pulsarManifoldFitting) p.pulsarManifoldFitting = 'straight';
             if (!p.pulsarPortsCount) p.pulsarPortsCount = 2;
             if (!p.pulsarPorts || !Array.isArray(p.pulsarPorts)) {
               p.pulsarPorts = [
-                { length: 1.0, diam: '6 mm', thread: 'M8x1', customThread: '' },
-                { length: 1.0, diam: '6 mm', thread: 'M8x1', customThread: '' }
+                { length: 1.0, diam: '6 mm', thread: 'M8x1', customThread: '', fitting: 'straight' },
+                { length: 1.0, diam: '6 mm', thread: 'M8x1', customThread: '', fitting: 'straight' }
               ];
+            } else {
+              p.pulsarPorts.forEach(pt => {
+                if (!pt.fitting) pt.fitting = 'straight';
+              });
             }
             if (!p.pulsarDirectThread) p.pulsarDirectThread = 'M8x1';
             if (!p.customPulsarDirectThread) p.customPulsarDirectThread = '';
@@ -3002,13 +3038,17 @@
           pulsarGrease: "Grease MP2/3",
           pulsarMonths: 6,
           pulsarMountType: "remote",
+          pulsarBrushMount: "direct",
           pulsarBrushType: "1413",
           pulsarBrushTubeLen: 1.0,
           pulsarBrushTubeDiam: "6 mm",
+          pulsarBrushKitFitting: "straight",
+          pulsarBrushEndFitting: "straight",
+          pulsarManifoldFitting: "straight",
           pulsarPortsCount: 2,
           pulsarPorts: [
-            { length: 1.0, diam: "6 mm", thread: "M8x1", customThread: "" },
-            { length: 1.0, diam: "6 mm", thread: "M8x1", customThread: "" }
+            { length: 1.0, diam: "6 mm", thread: "M8x1", customThread: "", fitting: "straight" },
+            { length: 1.0, diam: "6 mm", thread: "M8x1", customThread: "", fitting: "straight" }
           ],
           pulsarDirectThread: "M8x1",
           customPulsarDirectThread: "",
@@ -3572,6 +3612,18 @@
           const portsCountEl = document.getElementById('sel-pulsar-ports-count');
           if (portsCountEl) portsCountEl.value = activeP.pulsarPortsCount;
         }
+        if (activeP && activeP.pulsarManifoldFitting) {
+          const mFitEl = document.getElementById('sel-pulsar-manifold-fitting');
+          if (mFitEl) mFitEl.value = activeP.pulsarManifoldFitting;
+        }
+        if (activeP && activeP.pulsarBrushKitFitting) {
+          const bkFitEl = document.getElementById('sel-pulsar-brush-kit-fitting');
+          if (bkFitEl) bkFitEl.value = activeP.pulsarBrushKitFitting;
+        }
+        if (activeP && activeP.pulsarBrushEndFitting) {
+          const beFitEl = document.getElementById('sel-pulsar-brush-end-fitting');
+          if (beFitEl) beFitEl.value = activeP.pulsarBrushEndFitting;
+        }
         onPulsarMountChange();
         updateHeaderPointLabelText();
       } else {
@@ -3822,7 +3874,24 @@
       onConfigChange();
     }
 
+    function updatePulsarManifoldFittingLabel() {
+      const count = parseInt(document.getElementById('sel-pulsar-ports-count')?.value) || 1;
+      const lbl = document.getElementById('lbl-pulsar-manifold-fitting');
+      const optStraight = document.getElementById('opt-pulsar-manifold-straight');
+      const optElbow = document.getElementById('opt-pulsar-manifold-elbow');
+      if (count > 1) {
+        if (lbl) lbl.innerText = 'Push-in koppelingen op verdeelblok (G 1/8")';
+        if (optStraight) optStraight.innerText = 'Recht (6 mm standaard inbegrepen op verdeelblok)';
+        if (optElbow) optElbow.innerText = 'Haaks 90° knie (vervangt standaard rechte koppelingen)';
+      } else {
+        if (lbl) lbl.innerText = 'Push-in koppeling aan uitgang installatiekit (G 1/8")';
+        if (optStraight) optStraight.innerText = 'Recht (G 1/8" M)';
+        if (optElbow) optElbow.innerText = 'Haaks 90° knie (G 1/8" M)';
+      }
+    }
+
     function onPulsarPortsCountChange() {
+      updatePulsarManifoldFittingLabel();
       renderPulsarPortInputs();
       onConfigChange();
     }
@@ -3830,6 +3899,8 @@
     function renderPulsarPortInputs() {
       const container = document.getElementById('pulsar-ports-container');
       if (!container) return;
+
+      updatePulsarManifoldFittingLabel();
 
       const count = parseInt(document.getElementById('sel-pulsar-ports-count').value) || 1;
       const model = document.getElementById('sel-pulsar-model').value;
@@ -3840,9 +3911,10 @@
 
       let html = '';
       for (let i = 1; i <= count; i++) {
-        const existing = currentPorts[i - 1] || { length: 1.0, diam: isOil ? '4 mm' : '6 mm', thread: 'M8x1', customThread: '', name: '' };
+        const existing = currentPorts[i - 1] || { length: 1.0, diam: isOil ? '4 mm' : '6 mm', thread: 'M8x1', customThread: '', name: '', fitting: 'straight' };
         const lenVal = Math.min(4.0, Math.max(0.1, parseFloat(existing.length) || 1.0));
         const isCustom = (existing.thread === 'custom');
+        const fitVal = existing.fitting || 'straight';
 
         const diamOptions = isOil ? `
           <option value="4 mm" ${existing.diam === '4 mm' ? 'selected' : ''}>4 mm (art. 1475)</option>
@@ -3887,6 +3959,13 @@
                 <label class="input-label" style="font-size: 10.5px; margin-bottom: 4px;">Leidingdiameter</label>
                 <select class="pulsar-port-diam" onchange="onPortParamChange()">
                   ${diamOptions}
+                </select>
+              </div>
+              <div>
+                <label class="input-label" style="font-size: 10.5px; margin-bottom: 4px;">Push-in Lagerzijde</label>
+                <select class="pulsar-port-fitting" onchange="onPortParamChange()">
+                  <option value="straight" ${fitVal === 'straight' ? 'selected' : ''}>Recht</option>
+                  <option value="elbow" ${fitVal === 'elbow' ? 'selected' : ''}>Haaks 90°</option>
                 </select>
               </div>
               <div>
@@ -3963,7 +4042,10 @@
         const nameInput = card.querySelector('.pulsar-port-name');
         const name = nameInput ? nameInput.value.trim() : '';
 
-        portsData.push({ length, diam, thread, customThread, name });
+        const fitSel = card.querySelector('.pulsar-port-fitting');
+        const fitting = fitSel ? fitSel.value : 'straight';
+
+        portsData.push({ length, diam, thread, customThread, name, fitting });
       });
 
       if (activeP) {
@@ -4131,14 +4213,17 @@
         let brushLen = parseFloat(document.getElementById('inp-pulsar-brush-len').value) || 1.0;
         if (brushLen > 4.0) brushLen = 4.0;
         const pulsarBrushTubeDiam = document.getElementById('sel-pulsar-brush-diam').value;
+        const pulsarBrushKitFitting = document.getElementById('sel-pulsar-brush-kit-fitting') ? document.getElementById('sel-pulsar-brush-kit-fitting').value : 'straight';
+        const pulsarBrushEndFitting = document.getElementById('sel-pulsar-brush-end-fitting') ? document.getElementById('sel-pulsar-brush-end-fitting').value : 'straight';
 
         const portsCount = parseInt(document.getElementById('sel-pulsar-ports-count').value) || 1;
+        const pulsarManifoldFitting = document.getElementById('sel-pulsar-manifold-fitting') ? document.getElementById('sel-pulsar-manifold-fitting').value : 'straight';
 
         // Collect ports
         const activeP = savedPoints.find(p => p.id == activePointId);
         const ports = (activeP && Array.isArray(activeP.pulsarPorts)) ? activeP.pulsarPorts.slice(0, portsCount) : [];
         while (ports.length < portsCount) {
-          ports.push({ length: 1.0, diam: '6 mm', thread: 'M8x1', customThread: '' });
+          ports.push({ length: 1.0, diam: '6 mm', thread: 'M8x1', customThread: '', fitting: 'straight' });
         }
 
         cfg = {
@@ -4156,6 +4241,9 @@
           pulsarBrushType,
           pulsarBrushTubeLen: brushLen,
           pulsarBrushTubeDiam,
+          pulsarBrushKitFitting,
+          pulsarBrushEndFitting,
+          pulsarManifoldFitting,
           pulsarPortsCount: portsCount,
           pulsarPorts: ports
         };
@@ -4264,6 +4352,77 @@
     function findInCatalog(predicate) {
       const db = getActiveDatabase();
       return db.find(predicate);
+    }
+
+    function getPulsarPushInSpec(diam, fittingType, mat) {
+      const isRVS = (mat === 'RVS');
+      const isElbow = (fittingType === 'elbow');
+      let defaultCode = 'aan te maken';
+      let defaultName = `${isElbow ? 'Knie-insteekkoppeling 90°' : 'Rechte insteekkoppeling'} ${diam} - G 1/8" M (${mat})`;
+      let defaultA1 = `Push-in ${diam}`;
+      let defaultA2 = isElbow ? 'G 1/8" BSPP M (90° knie recht)' : 'G 1/8" BSPP M (buitendraad recht)';
+      let defaultDesc = `${isElbow ? '90° haakse knie-steekkoppeling' : 'Rechte steekkoppeling'} voor ${diam} leiding x G 1/8" buitendraad (${mat})`;
+
+      if (diam === '6 mm') {
+        defaultCode = isElbow ? (isRVS ? '1099.1063' : '1099.1028') : (isRVS ? '1099.1062' : '1099.1027');
+      } else if (diam === '8 mm') {
+        defaultCode = isElbow ? (isRVS ? '1099.1067' : '1099.1032') : (isRVS ? '1099.1066' : '1099.1031');
+      }
+
+      if (defaultCode !== 'aan te maken') {
+        const match = findInCatalog(item => item.default_code === defaultCode);
+        if (match) {
+          return {
+            code: match.default_code,
+            name: match.name,
+            a1: match.a1,
+            a2: match.a2,
+            mat: match.mat || mat,
+            baseDesc: match.desc || defaultDesc
+          };
+        }
+      }
+
+      return {
+        code: defaultCode,
+        name: defaultName,
+        a1: defaultA1,
+        a2: defaultA2,
+        mat: mat,
+        baseDesc: defaultDesc
+      };
+    }
+
+    function addPushInToMap(map, spec, count, locationLabel) {
+      if (count <= 0) return;
+      const key = `${spec.code}|${spec.name}|${spec.mat}`;
+      if (map.has(key)) {
+        const entry = map.get(key);
+        entry.qty += count;
+        entry.breakdown.push(`${count}x ${locationLabel}`);
+      } else {
+        map.set(key, {
+          ...spec,
+          qty: count,
+          breakdown: [`${count}x ${locationLabel}`]
+        });
+      }
+    }
+
+    function flushPushInMapToComps(map, comps) {
+      for (const entry of map.values()) {
+        const breakdownStr = entry.breakdown.join(' + ');
+        const artSuffix = (entry.code && entry.code !== 'aan te maken') ? ` (art. ${entry.code})` : '';
+        comps.push({
+          code: entry.code,
+          name: entry.name,
+          a1: entry.a1,
+          a2: entry.a2,
+          mat: entry.mat,
+          desc: `${entry.baseDesc} — Totaal ${entry.qty} stuks (${breakdownStr})${artSuffix}`,
+          qty: entry.qty
+        });
+      }
     }
 
     function resolveComponents(cfg) {
@@ -4478,21 +4637,18 @@
               qty: tubeM
             });
 
-            const pushCode = (diam === '8 mm') ? ((mat === 'RVS') ? '1099.1066' : '1099.1031') : ((diam === '6 mm') ? ((mat === 'RVS') ? '1099.1062' : '1099.1027') : 'aan te maken');
-            comps.push({
-              code: pushCode,
-              name: `Rechte insteekkoppeling ${diam} - G 1/8" M (${mat})`,
-              a1: '1/8" M',
-              a2: `Push-in ${diam}`,
-              mat: mat,
-              desc: `Rechte insteekkoppelingen (2 stuks: beugelzijde en borstelzijde) (art. ${pushCode})`,
-              qty: 2
-            });
+            const brushKitFit = cfg.pulsarBrushKitFitting || 'straight';
+            const brushEndFit = cfg.pulsarBrushEndFitting || 'straight';
+            const brushPushMap = new Map();
+            addPushInToMap(brushPushMap, getPulsarPushInSpec(diam, brushKitFit, mat), 1, 'uitgang installatiekit');
+            addPushInToMap(brushPushMap, getPulsarPushInSpec(diam, brushEndFit, mat), 1, 'borstelzijde');
+            flushPushInMapToComps(brushPushMap, comps);
           }
 
         } else {
           // INDIRECTE / AFSTANDSMONTAGE (1 punt of 2-8 poorten via HU Verdeelblok):
           const count = parseInt(cfg.pulsarPortsCount) || 1;
+          const manifoldFit = cfg.pulsarManifoldFitting || 'straight';
 
           // 1. Installatiekit ALTIJD BIJ ELKE INDIRECTE MONTAGE bijgevoegd (converteert G 3/8" naar G 1/8")
           const kitCode = isOil ? (count <= 1 ? '1415' : count === 2 ? '1416' : count === 3 ? '1417' : '1418') : '1430';
@@ -4509,9 +4665,10 @@
 
           if (count === 1) {
             // 1 smeerpunt op afstand:
-            const port1 = (cfg.pulsarPorts && cfg.pulsarPorts[0]) ? cfg.pulsarPorts[0] : { length: 1.0, diam: isOil ? '4 mm' : '6 mm', thread: 'M8x1', customThread: '' };
+            const port1 = (cfg.pulsarPorts && cfg.pulsarPorts[0]) ? cfg.pulsarPorts[0] : { length: 1.0, diam: isOil ? '4 mm' : '6 mm', thread: 'M8x1', customThread: '', fitting: 'straight' };
             const diam1 = port1.diam || (isOil ? '4 mm' : '6 mm');
             const len1 = Math.min(4.0, Math.max(0.1, parseFloat(port1.length) || 1.0));
+            const port1Fit = port1.fitting || 'straight';
             
             const tubeCode1 = (diam1 === '4 mm') ? '1475' : (diam1 === '8 mm' ? '1706' : '1431');
             comps.push({
@@ -4524,17 +4681,11 @@
               qty: Math.ceil(len1)
             });
 
-            // 2 koppelingen: 1 aan de uitgang van de kit (G 1/8" F) en 1 aan lagerzijde!
-            const pushCode1 = (diam1 === '8 mm') ? ((mat === 'RVS') ? '1099.1066' : '1099.1031') : ((diam1 === '6 mm') ? ((mat === 'RVS') ? '1099.1062' : '1099.1027') : 'aan te maken');
-            comps.push({
-              code: pushCode1,
-              name: `Rechte insteekkoppeling ${diam1} - G 1/8" M (${mat})`,
-              a1: `Push-in ${diam1}`,
-              a2: 'G 1/8" M',
-              mat: mat,
-              desc: `Insteekkoppelingen (2 stuks: 1x ingedraaid in uitgang installatiekit G 1/8" F en 1x aan lagerzijde) (art. ${pushCode1})`,
-              qty: 2
-            });
+            // 2 koppelingen: 1 aan de uitgang van de kit (G 1/8" F) en 1 aan lagerzijde (elk recht of haaks 90°)
+            const pushMap1 = new Map();
+            addPushInToMap(pushMap1, getPulsarPushInSpec(diam1, manifoldFit, mat), 1, 'uitgang installatiekit G 1/8" F');
+            addPushInToMap(pushMap1, getPulsarPushInSpec(diam1, port1Fit, mat), 1, 'lagerzijde');
+            flushPushInMapToComps(pushMap1, comps);
 
             let bThread = (port1.thread === 'custom') ? (port1.customThread || 'Afwijkend') : port1.thread;
             const isG18 = (bThread === 'G 1/8' || bThread === 'G 1/8"' || bThread === '1/8 BSPP');
@@ -4571,29 +4722,47 @@
             // Multi-point via HU Type Divider Block (2..8 poorten)
             // Wordt RECHTSTREEKS op het verloopstuk van de installatiekit geschroefd (GEEN leiding of toevoerkoppeling ertussen!)
             const blockCode = String(1480 + (count - 2));
+            const isBlockElbow = (manifoldFit === 'elbow');
             comps.push({
               code: blockCode,
-              name: `HU Type Divider Block ${count} poorten (incl. 6 mm uitgangskoppelingen)`,
+              name: `HU Type Divider Block ${count} poorten (incl. standaard 6 mm rechte uitgangskoppelingen)`,
               a1: '1/8" NPT F (hoofdtoevoer rechtstreeks op installatiekit)',
-              a2: `${count}x uitgangen met voorgemonteerde 6 mm insteekkoppelingen`,
+              a2: isBlockElbow ? `${count}x G 1/8" uitgangen (voorzien van losse 90° haakse push-in koppelingen)` : `${count}x uitgangen met voorgemonteerde 6 mm rechte insteekkoppelingen`,
               mat: 'Geanodiseerd aluminium / Messing',
-              desc: `Progressief HU-type verdeelblok met ${count} poorten, rechtstreeks gemonteerd op de installatiekit, inclusief voorgemonteerde 6 mm uitgangs-insteekkoppelingen (art. ${blockCode})`,
+              desc: isBlockElbow
+                ? `Progressief HU-type verdeelblok met ${count} poorten, rechtstreeks gemonteerd op de installatiekit; de standaard 6 mm rechte koppelingen worden vervangen door 90° haakse push-in koppelingen (art. ${blockCode})`
+                : `Progressief HU-type verdeelblok met ${count} poorten, rechtstreeks gemonteerd op de installatiekit, inclusief voorgemonteerde 6 mm rechte uitgangs-insteekkoppelingen (art. ${blockCode})`,
               qty: 1
             });
 
-            // Tel leidinglengtes per diameter, push-in koppelingen en AGGREGEER gelijke verloopstukken!
+            // Tel leidinglengtes per diameter, push-in koppelingen (verdeelblokzijde + lagerzijde) en AGGREGEER gelijke verloopstukken!
             let sum4 = 0, sum6 = 0, sum8 = 0;
             let ports6mm = 0, ports8mm = 0, ports4mm = 0;
             const adapterMap = new Map();
+            const blockPushCount = new Map(); // key: `${diam}|${fit}` -> qty
+            const bearingPushCount = new Map(); // key: `${diam}|${fit}` -> qty
             const ports = (cfg.pulsarPorts && cfg.pulsarPorts.length) ? cfg.pulsarPorts : [];
 
             for (let i = 0; i < count; i++) {
-              const p = ports[i] || { length: 1.0, diam: isOil ? '4 mm' : '6 mm', thread: 'M8x1', customThread: '' };
+              const p = ports[i] || { length: 1.0, diam: isOil ? '4 mm' : '6 mm', thread: 'M8x1', customThread: '', fitting: 'straight' };
               const len = Math.min(4.0, Math.max(0.1, parseFloat(p.length) || 1.0));
               const diam = p.diam || (isOil ? '4 mm' : '6 mm');
+              const pFit = p.fitting || 'straight';
+
               if (diam === '4 mm') { sum4 += len; ports4mm++; }
               else if (diam === '8 mm') { sum8 += len; ports8mm++; }
               else { sum6 += len; ports6mm++; }
+
+              // Verdeelblokzijde: ENKEL standaard 6 mm RECHT zit voorgemonteerd op het HU-verdeelblok!
+              // Bij haaks (voor 6 mm, 8 mm of 4 mm) OF bij recht met afwijkende diameter (8 mm / 4 mm) altijd toevoegen aan stuklijst:
+              if (manifoldFit === 'elbow' || diam !== '6 mm') {
+                const bKey = `${diam}|${manifoldFit}`;
+                blockPushCount.set(bKey, (blockPushCount.get(bKey) || 0) + 1);
+              }
+
+              // Lagerzijde: altijd 1 push-in koppeling per smeerpunt (recht of haaks volgens poortkeuze)
+              const lKey = `${diam}|${pFit}`;
+              bearingPushCount.set(lKey, (bearingPushCount.get(lKey) || 0) + 1);
 
               let bThread = (p.thread === 'custom') ? (p.customThread || 'Afwijkend') : p.thread;
               const isG18 = (bThread === 'G 1/8' || bThread === 'G 1/8"' || bThread === '1/8 BSPP');
@@ -4668,49 +4837,20 @@
               });
             }
 
-            // Insteekkoppelingen:
-            // 6 mm: koppeling aan verdeelblok zit inbegrepen in de blok, dus enkel 1x per poort aan lagerzijde
-            if (ports6mm > 0) {
-              const code6 = (mat === 'RVS') ? '1099.1062' : '1099.1027';
-              comps.push({
-                code: code6,
-                name: `Rechte insteekkoppeling 6 mm - G 1/8" M (${mat})`,
-                a1: 'Push-in 6 mm leiding',
-                a2: 'G 1/8" M (buitendraad)',
-                mat: mat,
-                desc: `Insteekkoppelingen aan lagerzijde voor ${ports6mm} poort(en) met 6 mm leiding (art. ${code6})`,
-                qty: ports6mm
-              });
+            // Insteekkoppelingen samenvoegen per uniek artikel (verdeelblokzijde + lagerzijde)
+            const multiPushMap = new Map();
+            for (const [k, q] of blockPushCount.entries()) {
+              const [d, f] = k.split('|');
+              const reason = (f === 'elbow')
+                ? `op verdeelblokpoorten (haaks 90° t.v.v. standaard 6 mm recht)`
+                : `op verdeelblokpoorten (t.v.v. standaard 6 mm)`;
+              addPushInToMap(multiPushMap, getPulsarPushInSpec(d, f, mat), q, reason);
             }
-
-            // 8 mm: verdeelblok heeft standaard 6 mm. Dus 1x 8 mm push-in (G 1/8" M) aan verdeelblok + 1x aan lagerzijde = 2 per 8 mm poort!
-            if (ports8mm > 0) {
-              const code8 = (mat === 'RVS') ? '1099.1066' : '1099.1031';
-              const total8PushIns = ports8mm * 2;
-              comps.push({
-                code: code8,
-                name: `Rechte insteekkoppeling 8 mm - G 1/8" M (${mat})`,
-                a1: 'Push-in 8 mm leiding',
-                a2: 'G 1/8" M (buitendraad)',
-                mat: mat,
-                desc: `Insteekkoppelingen 8 mm (totaal ${total8PushIns} stuks: ${ports8mm}x voor montage op verdeelblokpoorten ter vervanging van 6 mm + ${ports8mm}x aan lagerzijde) (art. ${code8})`,
-                qty: total8PushIns
-              });
+            for (const [k, q] of bearingPushCount.entries()) {
+              const [d, f] = k.split('|');
+              addPushInToMap(multiPushMap, getPulsarPushInSpec(d, f, mat), q, `aan lagerzijde`);
             }
-
-            // 4 mm (olie): 1x per poort aan verdeelblok + 1x aan lagerzijde = 2 per poort
-            if (ports4mm > 0) {
-              const total4PushIns = ports4mm * 2;
-              comps.push({
-                code: 'aan te maken',
-                name: `Rechte insteekkoppeling 4 mm - G 1/8" M (${mat})`,
-                a1: 'Push-in 4 mm leiding',
-                a2: 'G 1/8" M (buitendraad)',
-                mat: mat,
-                desc: `Insteekkoppelingen 4 mm (totaal ${total4PushIns} stuks: ${ports4mm}x op verdeelblokpoorten + ${ports4mm}x aan lagerzijde) (${mat})`,
-                qty: total4PushIns
-              });
-            }
+            flushPushInMapToComps(multiPushMap, comps);
           }
         }
         return comps;
@@ -5192,6 +5332,14 @@
         } else {
           // Indirect op afstand met leiding (geen terugslagklep)
           totalH = 500;
+          const bDiam = cfg.pulsarBrushTubeDiam || '6 mm';
+          const isKitElbow = (cfg.pulsarBrushKitFitting === 'elbow');
+          const isEndElbow = (cfg.pulsarBrushEndFitting === 'elbow');
+          const startHoseX = isKitElbow ? 139 : 125;
+          const startHoseY = isKitElbow ? (36 + imgH + 6) : (36 + imgH + 10);
+          const endHoseX = isEndElbow ? 265 : 280;
+          const endHoseY = isEndElbow ? 253 : 250;
+
           inner = `
             ${defs}
             ${settingBadge}
@@ -5205,20 +5353,36 @@
             </g>
 
             <!-- 2. Flexibele Leiding van unit naar borstel -->
-            <path d="M 125 ${36 + imgH} C 125 210, 280 200, 280 260" fill="none" stroke="#2563EB" stroke-width="4.5" stroke-linecap="round"/>
-            <path d="M 125 ${36 + imgH} C 125 210, 280 200, 280 260" fill="none" stroke="#93C5FD" stroke-width="2"/>
+            <path d="M ${startHoseX} ${startHoseY} C ${isKitElbow ? 190 : 125} ${isKitElbow ? (startHoseY + 10) : 210}, ${isEndElbow ? 225 : 280} ${isEndElbow ? 253 : 200}, ${endHoseX} ${endHoseY}" fill="none" stroke="#2563EB" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M ${startHoseX} ${startHoseY} C ${isKitElbow ? 190 : 125} ${isKitElbow ? (startHoseY + 10) : 210}, ${isEndElbow ? 225 : 280} ${isEndElbow ? 253 : 200}, ${endHoseX} ${endHoseY}" fill="none" stroke="#93C5FD" stroke-width="2"/>
 
-            <!-- Insteekkoppeling beugelzijde -->
-            <rect x="117" y="${36 + imgH}" width="16" height="10" fill="${metalFill}" stroke="${metalStroke}" stroke-width="1"/>
+            <!-- Insteekkoppeling beugelzijde (${isKitElbow ? '90° haaks' : 'recht'}) -->
+            ${isKitElbow ? `
+              <g transform="translate(117, ${36 + imgH})">
+                <rect x="0" y="0" width="16" height="11" rx="2" fill="${metalFill}" stroke="${metalStroke}" stroke-width="1"/>
+                <rect x="12" y="2" width="10" height="8" rx="1.5" fill="${metalFill}" stroke="${metalStroke}" stroke-width="0.9"/>
+                <rect x="22" y="3" width="3" height="6" fill="#2563EB"/>
+              </g>
+            ` : `
+              <rect x="117" y="${36 + imgH}" width="16" height="10" fill="${metalFill}" stroke="${metalStroke}" stroke-width="1"/>
+            `}
 
             <!-- Annotatie Leiding -->
-            <line x1="210" y1="210" x2="310" y2="190" stroke="#0F172A" stroke-width="1.2"/>
+            <line x1="210" y1="210" x2="295" y2="190" stroke="#0F172A" stroke-width="1.2"/>
             <circle cx="210" cy="210" r="2.5" fill="#2563EB"/>
-            <rect x="310" y="178" width="180" height="24" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-            <text x="318" y="194" font-size="10.5" font-weight="800" fill="#1D4ED8">Nylon Leiding: max 4.0 m</text>
+            <rect x="295" y="178" width="210" height="24" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+            <text x="303" y="194" font-size="10" font-weight="800" fill="#1D4ED8">Leiding ${bDiam} (${isKitElbow ? '90°' : 'Recht'} ➔ ${isEndElbow ? '90°' : 'Recht'})</text>
 
-            <!-- 3. Insteekkoppeling borstelzijde -->
-            <rect x="272" y="250" width="16" height="10" fill="${metalFill}" stroke="${metalStroke}" stroke-width="1"/>
+            <!-- 3. Insteekkoppeling borstelzijde (${isEndElbow ? '90° haaks' : 'recht'}) -->
+            ${isEndElbow ? `
+              <g transform="translate(272, 248)">
+                <rect x="0" y="2" width="16" height="10" rx="2" fill="${metalFill}" stroke="${metalStroke}" stroke-width="1"/>
+                <rect x="-6" y="1" width="10" height="8" rx="1.5" fill="${metalFill}" stroke="${metalStroke}" stroke-width="0.9"/>
+                <rect x="-9" y="2" width="3" height="6" fill="#2563EB"/>
+              </g>
+            ` : `
+              <rect x="272" y="250" width="16" height="10" fill="${metalFill}" stroke="${metalStroke}" stroke-width="1"/>
+            `}
 
             <!-- 4. Borstel Applicator -->
             <g transform="translate(260, 260)">
@@ -5288,6 +5452,7 @@
 
           const kitCode = isOil ? (portsCount <= 1 ? '1415' : portsCount === 2 ? '1416' : portsCount === 3 ? '1417' : '1418') : '1430';
           const kitTitle = isOil ? `Installatiekit Olie (Art. ${kitCode})` : 'Installatiekit 1250RC-1 (Art. 1430)';
+          const isManifoldElbow = (cfg.pulsarManifoldFitting === 'elbow');
 
           inner = `
             ${defs}
@@ -5326,7 +5491,7 @@
               
               <!-- Inwendige kanalen en aanduiding (volledig binnen het bloklichaam, geen overlappende externe kaders) -->
               <text x="65" y="13" font-size="9" font-weight="900" fill="#0F172A" text-anchor="middle" letter-spacing="0.3">HU VERDEELBLOK • ${portsCount}P</text>
-              <text x="65" y="24" font-size="8" font-weight="bold" fill="#1D4ED8" text-anchor="middle">Art. ${1480 + (portsCount - 2)}</text>
+              <text x="65" y="24" font-size="7.5" font-weight="bold" fill="#1D4ED8" text-anchor="middle">Art. ${1480 + (portsCount - 2)} • ${isManifoldElbow ? '90° Haaks' : 'Recht'}</text>
               <line x1="15" y1="27" x2="115" y2="27" stroke="#64748B" stroke-width="1"/>
 
               <!-- Poorten Links (P1..P_nLeft) van boven naar beneden -->
@@ -5334,7 +5499,13 @@
                 const pIdx = i;
                 const yOff = 36 + i * rowH;
                 return `
-                  <rect x="-10" y="${yOff - 4}" width="10" height="8" fill="url(#pulsarBrass)" stroke="#78350F" stroke-width="0.8"/>
+                  ${isManifoldElbow ? `
+                    <rect x="-8" y="${yOff - 3.5}" width="8" height="7" fill="${metalFill}" stroke="${metalStroke}" stroke-width="0.8"/>
+                    <rect x="-15" y="${yOff - 4}" width="8" height="12" rx="1.5" fill="${metalFill}" stroke="${metalStroke}" stroke-width="0.9"/>
+                    <rect x="-14" y="${yOff + 8}" width="6" height="2.5" fill="#2563EB"/>
+                  ` : `
+                    <rect x="-10" y="${yOff - 4}" width="10" height="8" fill="${isRVS ? metalFill : 'url(#pulsarBrass)'}" stroke="${metalStroke}" stroke-width="0.8"/>
+                  `}
                   <circle cx="15" cy="${yOff}" r="3" fill="#0F172A"/>
                   <text x="23" y="${yOff + 3}" font-size="8.5" font-weight="bold" fill="#1E293B" text-anchor="start">P${pIdx + 1}</text>
                 `;
@@ -5345,7 +5516,13 @@
                 const pIdx = (portsCount - 1) - j;
                 const yOff = 36 + j * rowH;
                 return `
-                  <rect x="130" y="${yOff - 4}" width="10" height="8" fill="url(#pulsarBrass)" stroke="#78350F" stroke-width="0.8"/>
+                  ${isManifoldElbow ? `
+                    <rect x="130" y="${yOff - 3.5}" width="8" height="7" fill="${metalFill}" stroke="${metalStroke}" stroke-width="0.8"/>
+                    <rect x="137" y="${yOff - 4}" width="8" height="12" rx="1.5" fill="${metalFill}" stroke="${metalStroke}" stroke-width="0.9"/>
+                    <rect x="138" y="${yOff + 8}" width="6" height="2.5" fill="#2563EB"/>
+                  ` : `
+                    <rect x="130" y="${yOff - 4}" width="10" height="8" fill="${isRVS ? metalFill : 'url(#pulsarBrass)'}" stroke="${metalStroke}" stroke-width="0.8"/>
+                  `}
                   <circle cx="115" cy="${yOff}" r="3" fill="#0F172A"/>
                   <text x="107" y="${yOff + 3}" font-size="8.5" font-weight="bold" fill="#1E293B" text-anchor="end">P${pIdx + 1}</text>
                 `;
@@ -5357,33 +5534,52 @@
               ${Array.from({ length: portsCount }).map((_, p) => {
                 const isLeft = (p < nLeft);
                 const slotIdx = isLeft ? p : ((portsCount - 1) - p);
-                const startX = isLeft ? 185 : 335;
-                const startY = yManifold + 36 + slotIdx * rowH;
+                const startX = isManifoldElbow ? (isLeft ? 184 : 336) : (isLeft ? 185 : 335);
+                const startY = yManifold + 36 + slotIdx * rowH + (isManifoldElbow ? 10 : 0);
                 const targetX = 50 + (p * (420 / Math.max(1, portsCount - 1)));
                 const strokeColor = ['#2563EB', '#0D9488', '#D97706', '#E11D48', '#7C3AED', '#0284C7', '#059669', '#DC2626'][p % 8];
 
                 const portData = (cfg.pulsarPorts && cfg.pulsarPorts[p]) ? cfg.pulsarPorts[p] : {};
                 const diam = portData.diam || '6 mm';
+                const isPortElbow = (portData.fitting === 'elbow');
                 const thread = (portData.thread === 'custom') ? (portData.customThread || 'Afw.') : (portData.thread || 'M8x1');
                 const isG18 = (thread === 'G 1/8' || thread === 'G 1/8"' || thread === '1/8 BSPP');
                 const strokeW = (diam === '8 mm') ? 3.2 : ((diam === '4 mm') ? 1.8 : 2.5);
 
-                const bWidth = (portsCount > 6) ? 52 : ((portsCount > 4) ? 58 : 66);
+                const bWidth = (portsCount > 6) ? 54 : ((portsCount > 4) ? 60 : 68);
                 const bHalf = bWidth / 2;
                 const portTag = (portData.name || '').trim();
 
                 const dx = isLeft ? (28 + (nLeft - 1 - slotIdx) * 12) : (28 + (p - nLeft) * 12);
-                const c1x = isLeft ? (startX - dx) : (startX + dx);
+                const c1x = isManifoldElbow ? (isLeft ? (startX - dx * 0.45) : (startX + dx * 0.45)) : (isLeft ? (startX - dx) : (startX + dx));
+                const c1y = isManifoldElbow ? (startY + 26) : (startY + 20);
+
+                const endX = isPortElbow ? (isLeft ? (targetX + 9) : (targetX - 9)) : targetX;
+                const endY = isPortElbow ? (targetY + 4) : targetY;
+                const c2x = isPortElbow ? (isLeft ? (targetX + 22) : (targetX - 22)) : targetX;
+                const c2y = isPortElbow ? (targetY + 4) : (targetY - 25);
 
                 return `
                   <!-- Flexibele nylon leiding naar smeerpunt P${p + 1} -->
-                  <path d="M ${startX} ${startY} C ${c1x} ${startY + 20}, ${targetX} ${targetY - 25}, ${targetX} ${targetY}" fill="none" stroke="${strokeColor}" stroke-width="${strokeW}" stroke-dasharray="5 3"/>
+                  <path d="M ${startX} ${startY} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${endX} ${endY}" fill="none" stroke="${strokeColor}" stroke-width="${strokeW}" stroke-dasharray="5 3"/>
                   
-                  <!-- Insteekkoppeling (lagerzijde) passend bij leidingdiameter (${diam}) -->
+                  <!-- Insteekkoppeling (lagerzijde, ${isPortElbow ? '90° haaks' : 'recht'}) passend bij leidingdiameter (${diam}) -->
                   <g transform="translate(${targetX}, ${targetY})">
-                    <rect x="-6" y="0" width="12" height="9" rx="2" fill="${metalFill}" stroke="${metalStroke}" stroke-width="0.9"/>
-                    <rect x="-4" y="-3" width="8" height="3" fill="#64748B"/>
-                    <rect x="-3" y="9" width="6" height="4" fill="#475569" stroke="#1E293B" stroke-width="0.7"/>
+                    ${isPortElbow ? `
+                      <rect x="-5" y="1" width="10" height="8" rx="1.5" fill="${metalFill}" stroke="${metalStroke}" stroke-width="0.9"/>
+                      ${isLeft ? `
+                        <rect x="2" y="0" width="7" height="8" rx="1" fill="${metalFill}" stroke="${metalStroke}" stroke-width="0.8"/>
+                        <rect x="8.5" y="1.5" width="2.5" height="5" fill="#2563EB"/>
+                      ` : `
+                        <rect x="-9" y="0" width="7" height="8" rx="1" fill="${metalFill}" stroke="${metalStroke}" stroke-width="0.8"/>
+                        <rect x="-11" y="1.5" width="2.5" height="5" fill="#2563EB"/>
+                      `}
+                      <rect x="-3" y="9" width="6" height="4" fill="#475569" stroke="#1E293B" stroke-width="0.7"/>
+                    ` : `
+                      <rect x="-6" y="0" width="12" height="9" rx="2" fill="${metalFill}" stroke="${metalStroke}" stroke-width="0.9"/>
+                      <rect x="-4" y="-3" width="8" height="3" fill="#64748B"/>
+                      <rect x="-3" y="9" width="6" height="4" fill="#475569" stroke="#1E293B" stroke-width="0.7"/>
+                    `}
 
                     ${!isG18 ? `
                       <!-- Verloopstuk ${thread} M x G 1/8" F -->
@@ -5402,7 +5598,7 @@
                     <!-- DUIDELIJKE, GROTE BADGE PER POORT (10-11px bold tekst, uitstekend leesbaar) -->
                     <g transform="translate(0, ${!isG18 ? 45 : 30})">
                       <rect x="-${bHalf}" y="0" width="${bWidth}" height="28" rx="5" fill="#FFFFFF" stroke="${strokeColor}" stroke-width="1.4" filter="drop-shadow(0 1px 2px rgba(0,0,0,0.06))"/>
-                      <text x="0" y="12" font-size="10.5" font-weight="900" fill="#0F172A" text-anchor="middle">P${p + 1} (${diam})</text>
+                      <text x="0" y="12" font-size="${isPortElbow && portsCount > 6 ? '9' : '10'}" font-weight="900" fill="#0F172A" text-anchor="middle">P${p + 1} (${diam.replace(' ', '')}${isPortElbow ? '•90°' : ''})</text>
                       <text x="0" y="23" font-size="9.5" font-weight="800" fill="${!isG18 ? '#E11D48' : '#0D9488'}" text-anchor="middle">${thread}</text>
                       ${portTag ? `
                         <title>Poort ${p + 1}: ${portTag}</title>
@@ -5434,6 +5630,12 @@
           const diam1 = port1.diam || '6 mm';
           const thread1 = (port1.thread === 'custom') ? (port1.customThread || 'Afw.') : (port1.thread || 'M8x1');
           const isG18 = (thread1 === 'G 1/8' || thread1 === 'G 1/8"' || thread1 === '1/8 BSPP');
+          const isKit1Elbow = (cfg.pulsarManifoldFitting === 'elbow');
+          const isPort1Elbow = (port1.fitting === 'elbow');
+          const hose1StartX = isKit1Elbow ? 243 : 260;
+          const hose1StartY = isKit1Elbow ? (yUnitBottom + 38) : (yUnitBottom + 44);
+          const hose1EndX = isPort1Elbow ? 243 : 260;
+          const hose1EndY = isPort1Elbow ? 336 : 330;
 
           inner = `
             ${defs}
@@ -5463,31 +5665,43 @@
               <text x="124" y="13" font-size="9" font-weight="900" fill="#1D4ED8">${kitTitle1}</text>
             </g>
 
-            <!-- Insteekkoppeling ingedraaid in uitgang van kit 1430 -->
+            <!-- Insteekkoppeling ingedraaid in uitgang van kit 1430 (${isKit1Elbow ? '90° haaks' : 'recht'}) -->
             <g transform="translate(252, ${yUnitBottom + 32})">
-              <rect x="0" y="0" width="16" height="12" rx="2" fill="${metalFill}" stroke="${metalStroke}" stroke-width="0.9"/>
-              <rect x="3" y="-3" width="10" height="3" fill="#64748B"/>
+              ${isKit1Elbow ? `
+                <rect x="0" y="0" width="16" height="11" rx="2" fill="${metalFill}" stroke="${metalStroke}" stroke-width="0.9"/>
+                <rect x="-7" y="2" width="9" height="8" rx="1.5" fill="${metalFill}" stroke="${metalStroke}" stroke-width="0.9"/>
+                <rect x="-9" y="3" width="2.5" height="6" fill="#2563EB"/>
+              ` : `
+                <rect x="0" y="0" width="16" height="12" rx="2" fill="${metalFill}" stroke="${metalStroke}" stroke-width="0.9"/>
+                <rect x="3" y="-3" width="10" height="3" fill="#64748B"/>
+              `}
             </g>
 
             <!-- 2. Flexibele leiding van beugel naar lager (max 4.0 m) -->
-            <path d="M 260 ${yUnitBottom + 44} C 260 250, 260 270, 260 330" fill="none" stroke="#2563EB" stroke-width="4.5"/>
-            <path d="M 260 ${yUnitBottom + 44} C 260 250, 260 270, 260 330" fill="none" stroke="#93C5FD" stroke-width="2"/>
+            <path d="M ${hose1StartX} ${hose1StartY} C ${isKit1Elbow ? 205 : 260} ${isKit1Elbow ? (hose1StartY + 12) : 250}, ${isPort1Elbow ? 205 : 260} ${isPort1Elbow ? 336 : 270}, ${hose1EndX} ${hose1EndY}" fill="none" stroke="#2563EB" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M ${hose1StartX} ${hose1StartY} C ${isKit1Elbow ? 205 : 260} ${isKit1Elbow ? (hose1StartY + 12) : 250}, ${isPort1Elbow ? 205 : 260} ${isPort1Elbow ? 336 : 270}, ${hose1EndX} ${hose1EndY}" fill="none" stroke="#93C5FD" stroke-width="2"/>
 
             <!-- Annotatie Leiding -->
-            <line x1="260" y1="280" x2="330" y2="280" stroke="#0F172A" stroke-width="1.2"/>
-            <circle cx="260" cy="280" r="2.5" fill="#2563EB"/>
-            <rect x="330" y="268" width="170" height="24" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-            <text x="340" y="284" font-size="11" font-weight="800" fill="#1D4ED8">Nylon Leiding ${diam1}: max 4.0 m</text>
+            <line x1="${(isKit1Elbow || isPort1Elbow) ? 225 : 260}" y1="280" x2="330" y2="280" stroke="#0F172A" stroke-width="1.2"/>
+            <circle cx="${(isKit1Elbow || isPort1Elbow) ? 225 : 260}" cy="280" r="2.5" fill="#2563EB"/>
+            <rect x="330" y="268" width="175" height="24" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+            <text x="338" y="284" font-size="10.5" font-weight="800" fill="#1D4ED8">Leiding ${diam1}${isKit1Elbow ? ' (Kit: 90°)' : ''}: max 4.0 m</text>
 
-            <!-- 3. Push-in koppeling aan lagerzijde -->
+            <!-- 3. Push-in koppeling aan lagerzijde (${isPort1Elbow ? '90° haaks' : 'recht'}) -->
             <g transform="translate(252, 330)">
-              <rect x="0" y="0" width="16" height="12" rx="2" fill="${metalFill}" stroke="${metalStroke}" stroke-width="0.9"/>
-              <rect x="3" y="-3" width="10" height="3" fill="#64748B"/>
+              ${isPort1Elbow ? `
+                <rect x="0" y="1" width="16" height="11" rx="2" fill="${metalFill}" stroke="${metalStroke}" stroke-width="0.9"/>
+                <rect x="-7" y="2" width="9" height="8" rx="1.5" fill="${metalFill}" stroke="${metalStroke}" stroke-width="0.9"/>
+                <rect x="-9" y="3" width="2.5" height="6" fill="#2563EB"/>
+              ` : `
+                <rect x="0" y="0" width="16" height="12" rx="2" fill="${metalFill}" stroke="${metalStroke}" stroke-width="0.9"/>
+                <rect x="3" y="-3" width="10" height="3" fill="#64748B"/>
+              `}
               
               <line x1="16" y1="6" x2="78" y2="6" stroke="#0F172A" stroke-width="1.2"/>
               <circle cx="16" cy="6" r="2.5" fill="#2563EB"/>
-              <rect x="78" y="-6" width="175" height="24" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
-              <text x="86" y="10" font-size="10.5" font-weight="800" fill="#1D4ED8">Insteekkoppeling ${diam1} - G 1/8" M</text>
+              <rect x="78" y="-6" width="182" height="24" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+              <text x="85" y="10" font-size="9.5" font-weight="800" fill="#1D4ED8">${isPort1Elbow ? 'Knie-insteek 90°' : 'Insteekkoppeling'} ${diam1} - G 1/8" M</text>
             </g>
 
             ${!isG18 ? `
@@ -6105,13 +6319,16 @@
         let brushLen = parseFloat(document.getElementById('inp-pulsar-brush-len').value) || 1.0;
         if (brushLen > 4.0) brushLen = 4.0;
         const pulsarBrushTubeDiam = document.getElementById('sel-pulsar-brush-diam').value;
+        const pulsarBrushKitFitting = document.getElementById('sel-pulsar-brush-kit-fitting') ? document.getElementById('sel-pulsar-brush-kit-fitting').value : 'straight';
+        const pulsarBrushEndFitting = document.getElementById('sel-pulsar-brush-end-fitting') ? document.getElementById('sel-pulsar-brush-end-fitting').value : 'straight';
         const pulsarPortsCount = parseInt(document.getElementById('sel-pulsar-ports-count').value) || 1;
+        const pulsarManifoldFitting = document.getElementById('sel-pulsar-manifold-fitting') ? document.getElementById('sel-pulsar-manifold-fitting').value : 'straight';
 
         // Ports data
         const activeP = savedPoints.find(p => p.id == activePointId);
         const ports = (activeP && Array.isArray(activeP.pulsarPorts)) ? activeP.pulsarPorts.slice(0, pulsarPortsCount) : [];
         while (ports.length < pulsarPortsCount) {
-          ports.push({ length: 1.0, diam: '6 mm', thread: 'M8x1', customThread: '' });
+          ports.push({ length: 1.0, diam: '6 mm', thread: 'M8x1', customThread: '', fitting: 'straight' });
         }
 
         const cfg = {
@@ -6130,6 +6347,9 @@
           pulsarBrushType,
           pulsarBrushTubeLen: brushLen,
           pulsarBrushTubeDiam,
+          pulsarBrushKitFitting,
+          pulsarBrushEndFitting,
+          pulsarManifoldFitting,
           pulsarPortsCount,
           pulsarPorts: ports
         };
@@ -6264,8 +6484,17 @@
         document.getElementById('sel-pulsar-brush-type').value = p.pulsarBrushType || '1413';
         document.getElementById('inp-pulsar-brush-len').value = (p.pulsarBrushTubeLen !== undefined) ? p.pulsarBrushTubeLen : 1.0;
         document.getElementById('sel-pulsar-brush-diam').value = p.pulsarBrushTubeDiam || '6 mm';
+        if (document.getElementById('sel-pulsar-brush-kit-fitting')) {
+          document.getElementById('sel-pulsar-brush-kit-fitting').value = p.pulsarBrushKitFitting || 'straight';
+        }
+        if (document.getElementById('sel-pulsar-brush-end-fitting')) {
+          document.getElementById('sel-pulsar-brush-end-fitting').value = p.pulsarBrushEndFitting || 'straight';
+        }
 
         document.getElementById('sel-pulsar-ports-count').value = p.pulsarPortsCount || 2;
+        if (document.getElementById('sel-pulsar-manifold-fitting')) {
+          document.getElementById('sel-pulsar-manifold-fitting').value = p.pulsarManifoldFitting || 'straight';
+        }
         onPulsarMountChange();
       } else {
         // ISPL
@@ -6737,13 +6966,21 @@
 
           let specRows = '';
           if (isPulsar) {
+            const pCountVal = parseInt(p.pulsarPortsCount) || 1;
+            const mFitStr = (p.pulsarManifoldFitting === 'elbow') ? '90° haakse push-ins' : 'rechte push-ins';
+            const bKitFitStr = (p.pulsarBrushKitFitting === 'elbow') ? '90° haaks' : 'recht';
+            const bEndFitStr = (p.pulsarBrushEndFitting === 'elbow') ? '90° haaks' : 'recht';
             const mountStr = (p.pulsarMountType === 'brush') 
-              ? `Borstelset (${p.pulsarBrushType === '1413' ? '2" Plat nylon' : '1" Rond nylon'})` 
-              : (p.pulsarMountType === 'direct' ? `Directe montage op lager (${p.pulsarDirectThread || 'M8x1'})` : `Afstandsmontage via Verdeelblok (${p.pulsarPortsCount || 1} poorten)`);
+              ? `Borstelset (${p.pulsarBrushType === '1413' ? '2" Plat nylon' : '1" Rond nylon'}${p.pulsarBrushMount === 'remote' ? `, op afstand: kit ${bKitFitStr} ➔ borstel ${bEndFitStr}` : ', directe montage'})` 
+              : (p.pulsarMountType === 'direct'
+                  ? `Directe montage op lager (${p.pulsarDirectThread || 'M8x1'})`
+                  : (pCountVal > 1
+                      ? `Afstandsmontage via Verdeelblok (${pCountVal} poorten, blok-uitgangen: ${mFitStr})`
+                      : `Afstandsmontage 1 smeerpunt (kit-uitgang: ${p.pulsarManifoldFitting === 'elbow' ? '90° haaks' : 'recht'}, lager: ${(p.pulsarPorts && p.pulsarPorts[0] && p.pulsarPorts[0].fitting === 'elbow') ? '90° haaks' : 'recht'})`));
 
             let multiPortLines = '';
-            if (p.pulsarMountType === 'remote' && p.pulsarPorts && p.pulsarPorts.length > 1) {
-              const pCount = p.pulsarPortsCount || p.pulsarPorts.length;
+            if (p.pulsarMountType === 'remote' && p.pulsarPorts && pCountVal > 1) {
+              const pCount = pCountVal;
               multiPortLines = `
                 <tr>
                   <td style="padding: 4px 0; color: #64748B; vertical-align: top;">Aangesloten punten:</td>
@@ -6751,7 +6988,8 @@
                     ${p.pulsarPorts.slice(0, pCount).map((pt, i) => {
                       const ptName = pt.name ? `<strong>${pt.name}</strong>` : `Poort ${i+1}`;
                       const ptTh = (pt.thread === 'custom') ? (pt.customThread || 'Afw.') : (pt.thread || 'M8x1');
-                      return `<div style="margin-bottom: 2px;">• Poort ${i+1}: ${ptName} (${pt.diam || '6 mm'} leiding, ${pt.length || 1} m, lager ${ptTh})</div>`;
+                      const ptFit = (pt.fitting === 'elbow') ? 'haaks 90°' : 'recht';
+                      return `<div style="margin-bottom: 2px;">• Poort ${i+1}: ${ptName} (${pt.diam || '6 mm'} leiding, ${pt.length || 1} m, push-in lager: ${ptFit}, draad: ${ptTh})</div>`;
                     }).join('')}
                   </td>
                 </tr>
@@ -6916,16 +7154,19 @@
             : `ISPL ${p.lubricatorVol}${p.impulseConnect ? ' + Impulse' : ''} + ${p.greaseType} (${p.months} mnd)`;
 
           let compactPortsList = '';
-          if (isPulsar && p.pulsarMountType === 'remote' && p.pulsarPorts && p.pulsarPorts.length > 1) {
-            const pCount = p.pulsarPortsCount || p.pulsarPorts.length;
+          const cPortsCount = parseInt(p.pulsarPortsCount) || 1;
+          if (isPulsar && p.pulsarMountType === 'remote' && p.pulsarPorts && cPortsCount > 1) {
+            const pCount = cPortsCount;
+            const cManifoldFit = (p.pulsarManifoldFitting === 'elbow') ? '90° haakse uitgangen' : 'rechte uitgangen';
             compactPortsList = `
               <div style="font-size: 10.5px; color: #475569; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 6px 10px; margin-bottom: 8px;">
-                <strong>Aangesloten smeerpunten via verdeelblok:</strong>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 4px; margin-top: 4px;">
+                <strong>Aangesloten smeerpunten via verdeelblok (${cManifoldFit}):</strong>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 4px; margin-top: 4px;">
                   ${p.pulsarPorts.slice(0, pCount).map((pt, i) => {
                     const ptName = pt.name ? `<strong>${pt.name}</strong>` : `Poort ${i+1}`;
                     const ptTh = (pt.thread === 'custom') ? (pt.customThread || 'Afw.') : (pt.thread || 'M8x1');
-                    return `<div>• P${i+1}: ${ptName} (${pt.diam || '6 mm'}, lager ${ptTh})</div>`;
+                    const ptFit = (pt.fitting === 'elbow') ? ', 90° knie' : '';
+                    return `<div>• P${i+1}: ${ptName} (${pt.diam || '6 mm'}${ptFit}, lager ${ptTh})</div>`;
                   }).join('')}
                 </div>
               </div>

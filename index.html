@@ -1252,9 +1252,256 @@
         padding: 16px;
       }
     }
+
+    /* ======================================================================== */
+    /* FULL-SCREEN APP LOGIN OVERLAY                                            */
+    /* ======================================================================== */
+    #app-login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: radial-gradient(circle at 20% 20%, #1E293B 0%, #0F172A 65%, #090E1A 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.25s ease;
+    }
+
+    #app-login-screen.hidden {
+      display: none !important;
+    }
+
+    body.app-locked aside.sidebar,
+    body.app-locked main.content-area {
+      visibility: hidden !important;
+      pointer-events: none !important;
+      user-select: none !important;
+    }
+
+    @media print {
+      body.app-locked * {
+        display: none !important;
+      }
+      #app-login-screen {
+        display: none !important;
+      }
+    }
+
+    .login-box {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 410px;
+      border-radius: 22px;
+      padding: 34px 30px 28px;
+      box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-box::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--primary) 0%, #FF4B55 100%);
+    }
+
+    .login-icon-badge {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .login-title {
+      font-size: 23px;
+      font-weight: 900;
+      color: var(--dark);
+      letter-spacing: -0.5px;
+    }
+
+    .login-title span {
+      color: var(--primary);
+    }
+
+    .login-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      margin-bottom: 24px;
+      line-height: 1.45;
+    }
+
+    .login-pwd-wrap {
+      position: relative;
+      text-align: left;
+      margin-bottom: 12px;
+    }
+
+    .login-pwd-wrap input {
+      width: 100%;
+      padding: 12px 44px 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--dark);
+      background: #F8FAFC;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .login-pwd-wrap input:focus {
+      border-color: var(--primary);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(227, 6, 19, 0.12);
+    }
+
+    .login-pwd-toggle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #64748B;
+      cursor: pointer;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+    }
+
+    .login-pwd-toggle:hover {
+      color: var(--dark);
+      background: #F1F5F9;
+    }
+
+    .login-remember-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .login-remember-row input[type="checkbox"] {
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .login-error {
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #DC2626;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      display: none;
+      text-align: left;
+    }
+
+    .login-btn {
+      width: 100%;
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 13px 20px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(227, 6, 19, 0.28);
+      transition: all 0.2s ease;
+    }
+
+    .login-btn:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    @keyframes loginShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+
+    .login-shake {
+      animation: loginShake 0.36s ease;
+    }
   </style>
 </head>
-<body>
+<body class="app-locked">
+
+  <!-- ======================================================================== -->
+  <!-- BEVEILIGD INLOGSCHERM                                                    -->
+  <!-- ======================================================================== -->
+  <div id="app-login-screen">
+    <div class="login-box" id="app-login-box">
+      <div class="login-icon-badge">
+        <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <div class="login-title">Hardware Selector<span>•</span></div>
+      <div class="login-sub">Beveiligde toegang tot de Koppelingen, ISPL &amp; Pulsarlube Configurator. Voer uw toegangswachtwoord in om verder te gaan.</div>
+
+      <form onsubmit="event.preventDefault(); verifyAppLogin();">
+        <div class="login-pwd-wrap">
+          <input type="password" id="app-login-pwd" placeholder="Toegangswachtwoord..." autocomplete="current-password" autofocus>
+          <button type="button" class="login-pwd-toggle" onclick="toggleAppPwdVisibility()" title="Toon / verberg wachtwoord" aria-label="Toon of verberg wachtwoord">
+            <svg id="app-pwd-eye-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+
+        <label class="login-remember-row">
+          <input type="checkbox" id="app-login-remember" checked>
+          <span>Ingelogd blijven op dit toestel</span>
+        </label>
+
+        <div id="app-login-error" class="login-error">
+          ⚠️ Onjuist wachtwoord. Controleer uw invoer en probeer opnieuw.
+        </div>
+
+        <button type="submit" class="login-btn">
+          <span>Ontgrendelen</span>
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+      </form>
+
+      <div style="margin-top: 20px; font-size: 11px; color: #94A3B8; font-weight: 600;">
+        Technical Lubrication Support • Interflon
+      </div>
+    </div>
+  </div>
 
   <!-- ======================================================================== -->
   <!-- LEFT SIDEBAR NAVIGATION                                                  -->
@@ -1345,6 +1592,11 @@
       <button class="btn-pill-outline" style="color: #DC2626; border-color: #FECACA;" onclick="clearDossier()">
         <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
         Dossier Wissen
+      </button>
+
+      <button class="btn-pill-outline" style="color: #475569; margin-top: 4px;" onclick="logoutAppSession()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Vergrendelen / Uitloggen
       </button>
     </div>
 
@@ -2866,9 +3118,194 @@
     </div>
   </div>
 
-  <script src="couplings-data.js?v=36"></script>
+  <script src="couplings-data.js?v=37"></script>
   <script>
     const STORAGE_KEY = 'IF_HARDWARE_SELECTOR_DATA_V10';
+    const APP_AUTH_STORAGE_KEY = 'IF_HARDWARE_SELECTOR_AUTH_V1';
+    const ALLOWED_PWD_HASHES = [
+      'af8cf4341c2299d5dc26ae5388fc8aa6abf52ac68490be26d449c3663bb3eaca',
+      'c4e39eee3a697ae8a06a6910b092c64cea66a66223e51dcd966d29a37abe3085'
+    ];
+
+    // Pure JS SHA-256 fallback (voor lokale file:// of niet-HTTPS omgevingen waar crypto.subtle ontbreekt)
+    function sha256PureJs(ascii) {
+      function rightRotate(value, amount) {
+        return (value >>> amount) | (value << (32 - amount));
+      }
+      const mathPow = Math.pow;
+      const maxWord = mathPow(2, 32);
+      const lengthProperty = 'length';
+      let i, j;
+      let result = '';
+      const words = [];
+      const asciiBitLength = ascii[lengthProperty] * 8;
+      let hash = (sha256PureJs.h = sha256PureJs.h || []);
+      const k = (sha256PureJs.k = sha256PureJs.k || []);
+      let primeCounter = k[lengthProperty];
+      const isComposite = {};
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (i = 0; i < 313; i += candidate) {
+            isComposite[i] = candidate;
+          }
+          hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+      ascii += '\x80';
+      while ((ascii[lengthProperty] % 64) - 56) ascii += '\x00';
+      for (i = 0; i < ascii[lengthProperty]; i++) {
+        j = ascii.charCodeAt(i);
+        if (j >> 8) return '';
+        words[i >> 2] |= j << (((3 - i) % 4) * 8);
+      }
+      words[words[lengthProperty]] = (asciiBitLength / maxWord) | 0;
+      words[words[lengthProperty]] = asciiBitLength;
+      let wHash = hash.slice(0);
+      for (j = 0; j < words[lengthProperty]; ) {
+        const w = words.slice(j, (j += 16));
+        const oldHash = wHash.slice(0);
+        for (i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = wHash[0], e = wHash[4];
+          const temp1 =
+            wHash[7] +
+            (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+            ((e & wHash[5]) ^ (~e & wHash[6])) +
+            k[i] +
+            (w[i] =
+              i < 16
+                ? w[i]
+                : (w[i - 16] +
+                    (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                    w[i - 7] +
+                    (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
+                  0);
+          const temp2 =
+            (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+            ((a & wHash[1]) ^ (a & wHash[2]) ^ (wHash[1] & wHash[2]));
+          wHash = [(temp1 + temp2) | 0].concat(wHash);
+          wHash[4] = (wHash[4] + temp1) | 0;
+          wHash.pop();
+        }
+        for (i = 0; i < 8; i++) {
+          wHash[i] = (wHash[i] + oldHash[i]) | 0;
+        }
+      }
+      for (i = 0; i < 8; i++) {
+        for (j = 3; j + 1; j--) {
+          const b = (wHash[i] >> (j * 8)) & 255;
+          result += (b < 16 ? '0' : '') + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    async function computePasswordHash(pwd) {
+      const salted = 'IF_HS_SALT_2026::' + pwd;
+      try {
+        if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+          const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(salted));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {}
+      const utf8Bytes = unescape(encodeURIComponent(salted));
+      return sha256PureJs(utf8Bytes);
+    }
+
+    function unlockAppUI() {
+      document.body.classList.remove('app-locked');
+      const screen = document.getElementById('app-login-screen');
+      if (screen) screen.classList.add('hidden');
+      const errEl = document.getElementById('app-login-error');
+      if (errEl) errEl.style.display = 'none';
+      const pwdInput = document.getElementById('app-login-pwd');
+      if (pwdInput) pwdInput.value = '';
+    }
+
+    function lockAppUI() {
+      document.body.classList.add('app-locked');
+      const screen = document.getElementById('app-login-screen');
+      if (screen) screen.classList.remove('hidden');
+      const errEl = document.getElementById('app-login-error');
+      if (errEl) errEl.style.display = 'none';
+      const pwdInput = document.getElementById('app-login-pwd');
+      if (pwdInput) {
+        pwdInput.value = '';
+        setTimeout(() => pwdInput.focus(), 80);
+      }
+    }
+
+    function checkStoredAppAuth() {
+      try {
+        const token = localStorage.getItem(APP_AUTH_STORAGE_KEY) || sessionStorage.getItem(APP_AUTH_STORAGE_KEY);
+        if (token && ALLOWED_PWD_HASHES.includes(token)) {
+          unlockAppUI();
+          return true;
+        }
+      } catch (e) {}
+      lockAppUI();
+      return false;
+    }
+
+    async function verifyAppLogin() {
+      const pwdInput = document.getElementById('app-login-pwd');
+      const errEl = document.getElementById('app-login-error');
+      const boxEl = document.getElementById('app-login-box');
+      const rememberEl = document.getElementById('app-login-remember');
+      const rawPwd = pwdInput ? pwdInput.value.trim() : '';
+
+      const hash = await computePasswordHash(rawPwd);
+      if (ALLOWED_PWD_HASHES.includes(hash)) {
+        try {
+          if (rememberEl && rememberEl.checked) {
+            localStorage.setItem(APP_AUTH_STORAGE_KEY, hash);
+            sessionStorage.removeItem(APP_AUTH_STORAGE_KEY);
+          } else {
+            sessionStorage.setItem(APP_AUTH_STORAGE_KEY, hash);
+            localStorage.removeItem(APP_AUTH_STORAGE_KEY);
+          }
+        } catch (e) {}
+        unlockAppUI();
+      } else {
+        if (errEl) errEl.style.display = 'block';
+        if (boxEl) {
+          boxEl.classList.remove('login-shake');
+          void boxEl.offsetWidth;
+          boxEl.classList.add('login-shake');
+        }
+        if (pwdInput) {
+          pwdInput.select();
+          pwdInput.focus();
+        }
+      }
+    }
+
+    function logoutAppSession() {
+      try {
+        localStorage.removeItem(APP_AUTH_STORAGE_KEY);
+        sessionStorage.removeItem(APP_AUTH_STORAGE_KEY);
+      } catch (e) {}
+      lockAppUI();
+    }
+
+    function toggleAppPwdVisibility() {
+      const inp = document.getElementById('app-login-pwd');
+      const icon = document.getElementById('app-pwd-eye-icon');
+      if (!inp) return;
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        if (icon) {
+          icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+        }
+      } else {
+        inp.type = 'password';
+        if (icon) {
+          icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+        }
+      }
+      inp.focus();
+    }
     const DB_STORAGE_KEY = 'IF_CUSTOM_COUPLINGS_DB_V11';
     const ISPL_STORAGE_KEY = 'IF_CUSTOM_ISPL_DB_V11';
     const PULSAR_STORAGE_KEY = 'IF_CUSTOM_PULSAR_DB_V3';
@@ -3072,6 +3509,7 @@
     }
 
     function init() {
+      checkStoredAppAuth();
       try {
         loadSavedState();
 

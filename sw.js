@@ -1,4 +1,4 @@
-const CACHE_NAME = 'if-hardware-selector-v36';
+const CACHE_NAME = 'if-hardware-selector-v37';
 const ASSETS = [
   './',
   './index.html',
